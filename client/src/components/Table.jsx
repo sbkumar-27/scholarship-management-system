@@ -1,6 +1,12 @@
 import React from 'react';
 
-export default function Table({ columns = [], data = [], emptyMessage = 'No records found.' }) {
+export default function Table({
+  columns = [],
+  data = [],
+  emptyMessage = 'No records found.',
+  onRowClick,
+  selectedRowId,
+}) {
   return (
     <div className="overflow-x-auto rounded-[6px] border border-border bg-white">
       <table className="w-full border-collapse text-left text-sm">
@@ -27,18 +33,27 @@ export default function Table({ columns = [], data = [], emptyMessage = 'No reco
               </td>
             </tr>
           ) : (
-            data.map((row, rowIndex) => (
-              <tr
-                key={row.id || rowIndex}
-                className="border-b border-border last:border-b-0"
-              >
-                {columns.map((column) => (
-                  <td key={column.key} className="px-4 py-3 text-text">
-                    {column.render ? column.render(row) : row[column.key]}
-                  </td>
-                ))}
-              </tr>
-            ))
+            data.map((row, rowIndex) => {
+              const rowId = row._id || row.id || rowIndex;
+              const isSelected = selectedRowId != null && selectedRowId === rowId;
+              const clickable = typeof onRowClick === 'function';
+
+              return (
+                <tr
+                  key={rowId}
+                  onClick={clickable ? () => onRowClick(row) : undefined}
+                  className={`border-b border-border last:border-b-0 ${
+                    clickable ? 'cursor-pointer transition-colors hover:bg-background' : ''
+                  } ${isSelected ? 'bg-primary-tint/50' : ''}`}
+                >
+                  {columns.map((column) => (
+                    <td key={column.key} className="px-4 py-3 text-text">
+                      {column.render ? column.render(row) : row[column.key]}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })
           )}
         </tbody>
       </table>
