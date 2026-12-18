@@ -6,6 +6,7 @@ export default function Table({
   emptyMessage = 'No records found.',
   onRowClick,
   selectedRowId,
+  getRowClassName,
 }) {
   return (
     <div className="overflow-x-auto rounded-[6px] border border-border bg-white">
@@ -37,6 +38,7 @@ export default function Table({
               const rowId = row._id || row.id || rowIndex;
               const isSelected = selectedRowId != null && selectedRowId === rowId;
               const clickable = typeof onRowClick === 'function';
+              const customRowClass = getRowClassName ? getRowClassName(row) : '';
 
               return (
                 <tr
@@ -44,7 +46,7 @@ export default function Table({
                   onClick={clickable ? () => onRowClick(row) : undefined}
                   className={`border-b border-border last:border-b-0 ${
                     clickable ? 'cursor-pointer transition-colors hover:bg-background' : ''
-                  } ${isSelected ? 'bg-primary-tint/50' : ''}`}
+                  } ${isSelected ? 'bg-primary-tint/50' : ''} ${customRowClass}`}
                 >
                   {columns.map((column) => (
                     <td key={column.key} className="px-4 py-3 text-text">

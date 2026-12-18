@@ -1,0 +1,760 @@
+const daysFromToday = (offsetDays) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.toISOString().split('T')[0];
+};
+
+export const INITIAL_ADMIN_USER = {
+  _id: 'adm_001',
+  name: 'Dr. Rajeshwari Kulkarni',
+  email: 'rajeshwari.kulkarni@patrata.gov.in',
+  phone: '+91 98204 51234',
+  designation: 'Joint Director, State Scholarship Cell',
+  address: '4th Floor, Mantralaya Annex, Fort, Mumbai, Maharashtra 400032',
+  role: 'admin',
+};
+
+export const CRITERIA_OPTIONS = {
+  categories: ['General', 'OBC', 'SC', 'ST', 'EWS', 'Minority'],
+  genders: ['Male', 'Female', 'Other'],
+  courses: [
+    'B.Tech Computer Science',
+    'B.Tech Mechanical',
+    'B.E. Electronics',
+    'B.Sc Physics',
+    'M.Sc Chemistry',
+    'B.Com Honours',
+    'B.Arch',
+    'MBBS',
+  ],
+  states: [
+    'Maharashtra',
+    'Karnataka',
+    'Tamil Nadu',
+    'Kerala',
+    'Telangana',
+    'Delhi',
+    'West Bengal',
+    'Rajasthan',
+    'Gujarat',
+  ],
+  requiredDocs: [
+    'Aadhaar Card',
+    'Income Certificate',
+    'Caste / Category Certificate',
+    'Previous Year Marksheet',
+    'Bonafide Student Certificate',
+    'Bank Passbook Front Page',
+    'Domicile Certificate',
+  ],
+};
+
+export const INITIAL_STUDENTS = [
+  {
+    _id: 'stu_001',
+    name: 'Aarav Deshmukh',
+    email: 'aarav.deshmukh@coep.ac.in',
+    phone: '+91 98601 22410',
+    reverificationRequested: true,
+    profile: {
+      personal: {
+        fullName: 'Aarav Rajesh Deshmukh',
+        dob: '2005-04-14',
+        gender: 'Male',
+        category: 'OBC',
+        state: 'Maharashtra',
+        address: '14, Shivajinagar Housing Society, Pune, Maharashtra 411005',
+        aadhaarLast4: '4821',
+      },
+      education: {
+        college: 'COEP Technological University, Pune',
+        course: 'B.Tech Computer Science',
+        yearOfStudy: '3rd Year',
+        cgpa: 8.92,
+        rollNumber: 'COEP2024CS042',
+      },
+      family: {
+        fatherName: 'Rajesh Vasant Deshmukh',
+        motherName: 'Sunita Rajesh Deshmukh',
+        occupation: 'Agricultural Supervisor',
+        annualIncome: 185000,
+        familyMembers: 4,
+      },
+    },
+    documents: [
+      { _id: 'doc_101', docType: 'Income Certificate', filePath: '/mock-docs/aarav-income-cert.pdf' },
+      { _id: 'doc_102', docType: 'Caste / Category Certificate', filePath: '/mock-docs/aarav-obc-cert.pdf' },
+      { _id: 'doc_103', docType: 'Previous Year Marksheet', filePath: '/mock-docs/aarav-marksheet.pdf' },
+      { _id: 'doc_104', docType: 'Bonafide Student Certificate', filePath: '/mock-docs/aarav-bonafide.pdf' },
+    ],
+    verification: {
+      status: 'ai_flagged',
+      aiChecks: [
+        { field: 'Full Name', entered: 'Aarav Rajesh Deshmukh', found: 'Aarav Rajesh Deshmukh', match: true },
+        { field: 'Annual Family Income', entered: '₹1,85,000', found: '₹2,15,000', match: false },
+        { field: 'Category', entered: 'OBC', found: 'OBC', match: true },
+        { field: 'CGPA', entered: '8.92', found: '8.92', match: true },
+      ],
+      adminRemark: 'Income certificate figure differs from entered value; student submitted updated Tehsildar certificate for re-verification.',
+      updatedAt: daysFromToday(-1),
+    },
+    externalScholarships: [
+      { _id: 'ext_101', name: 'Pune Zilla Parishad Merit Grant', provider: 'Pune Zilla Parishad', amount: 12000, verified: false },
+    ],
+  },
+  {
+    _id: 'stu_002',
+    name: 'Priya Nair',
+    email: 'priya.nair@nitt.edu',
+    phone: '+91 94471 88320',
+    reverificationRequested: false,
+    profile: {
+      personal: {
+        fullName: 'Priya Menon Nair',
+        dob: '2004-09-22',
+        gender: 'Female',
+        category: 'General',
+        state: 'Kerala',
+        address: 'TC 14/822, Vazhuthacaud, Thiruvananthapuram, Kerala 695014',
+        aadhaarLast4: '7193',
+      },
+      education: {
+        college: 'NIT Tiruchirappalli',
+        course: 'B.E. Electronics',
+        yearOfStudy: '4th Year',
+        cgpa: 9.34,
+        rollNumber: 'NITT2023EC019',
+      },
+      family: {
+        fatherName: 'Suresh Kumar Nair',
+        motherName: 'Lakshmi Suresh Nair',
+        occupation: 'Retired Primary Teacher',
+        annualIncome: 240000,
+        familyMembers: 3,
+      },
+    },
+    documents: [
+      { _id: 'doc_201', docType: 'Income Certificate', filePath: '/mock-docs/priya-income.pdf' },
+      { _id: 'doc_202', docType: 'Previous Year Marksheet', filePath: '/mock-docs/priya-marksheet.pdf' },
+      { _id: 'doc_203', docType: 'Aadhaar Card', filePath: '/mock-docs/priya-aadhaar.pdf' },
+    ],
+    verification: {
+      status: 'pending',
+      aiChecks: [
+        { field: 'Full Name', entered: 'Priya Menon Nair', found: 'Priya Menon Nair', match: true },
+        { field: 'Annual Family Income', entered: '₹2,40,000', found: '₹2,40,000', match: true },
+        { field: 'CGPA', entered: '9.34', found: '9.34', match: true },
+      ],
+      adminRemark: '',
+      updatedAt: daysFromToday(-2),
+    },
+    externalScholarships: [],
+  },
+  {
+    _id: 'stu_003',
+    name: 'Mohammed Faizan',
+    email: 'faizan.m@iiit.ac.in',
+    phone: '+91 90004 33118',
+    reverificationRequested: true,
+    profile: {
+      personal: {
+        fullName: 'Mohammed Faizan Siddiqui',
+        dob: '2005-01-08',
+        gender: 'Male',
+        category: 'Minority',
+        state: 'Telangana',
+        address: '8-2-684, Road No. 12, Banjara Hills, Hyderabad, Telangana 500034',
+        aadhaarLast4: '3309',
+      },
+      education: {
+        college: 'IIIT Hyderabad',
+        course: 'B.Tech Computer Science',
+        yearOfStudy: '2nd Year',
+        cgpa: 8.75,
+        rollNumber: 'IIITH2025CS108',
+      },
+      family: {
+        fatherName: 'Abdul Rahman Siddiqui',
+        motherName: 'Farhana Begum',
+        occupation: 'Tailoring Shop Owner',
+        annualIncome: 160000,
+        familyMembers: 5,
+      },
+    },
+    documents: [
+      { _id: 'doc_301', docType: 'Income Certificate', filePath: '/mock-docs/faizan-income.pdf' },
+      { _id: 'doc_302', docType: 'Bonafide Student Certificate', filePath: '/mock-docs/faizan-bonafide.pdf' },
+      { _id: 'doc_303', docType: 'Previous Year Marksheet', filePath: '/mock-docs/faizan-marksheet.pdf' },
+    ],
+    verification: {
+      status: 'pending',
+      aiChecks: [
+        { field: 'Full Name', entered: 'Mohammed Faizan Siddiqui', found: 'Mohammed Faizan Siddiqui', match: true },
+        { field: 'Annual Family Income', entered: '₹1,60,000', found: '₹1,60,000', match: true },
+        { field: 'CGPA', entered: '8.75', found: '8.75', match: true },
+      ],
+      adminRemark: '',
+      updatedAt: daysFromToday(-1),
+    },
+    externalScholarships: [
+      { _id: 'ext_301', name: 'Telangana Minorities Overseas Prep Aid', provider: 'TSMDFC', amount: 20000, verified: true },
+    ],
+  },
+  {
+    _id: 'stu_004',
+    name: 'Sneha Patil',
+    email: 'sneha.patil@vjti.ac.in',
+    phone: '+91 97652 10945',
+    reverificationRequested: false,
+    profile: {
+      personal: {
+        fullName: 'Sneha Prakash Patil',
+        dob: '2004-11-30',
+        gender: 'Female',
+        category: 'SC',
+        state: 'Maharashtra',
+        address: 'Plot 28, Rajarampuri 6th Lane, Kolhapur, Maharashtra 416008',
+        aadhaarLast4: '9042',
+      },
+      education: {
+        college: 'VJTI Mumbai',
+        course: 'B.Tech Mechanical',
+        yearOfStudy: '3rd Year',
+        cgpa: 8.48,
+        rollNumber: 'VJTI2024ME027',
+      },
+      family: {
+        fatherName: 'Prakash Dattatray Patil',
+        motherName: 'Mangala Prakash Patil',
+        occupation: 'Municipal Clerk',
+        annualIncome: 195000,
+        familyMembers: 4,
+      },
+    },
+    documents: [
+      { _id: 'doc_401', docType: 'Income Certificate', filePath: '/mock-docs/sneha-income.pdf' },
+      { _id: 'doc_402', docType: 'Caste / Category Certificate', filePath: '/mock-docs/sneha-caste.pdf' },
+      { _id: 'doc_403', docType: 'Previous Year Marksheet', filePath: '/mock-docs/sneha-marksheet.pdf' },
+    ],
+    verification: {
+      status: 'ai_flagged',
+      aiChecks: [
+        { field: 'Full Name', entered: 'Sneha Prakash Patil', found: 'Sneha P. Patil', match: true },
+        { field: 'Caste Certificate Number', entered: 'MH-SC-2021-9812', found: 'MH-SC-2021-9810', match: false },
+        { field: 'Annual Family Income', entered: '₹1,95,000', found: '₹1,95,000', match: true },
+      ],
+      adminRemark: 'Last digit of caste certificate serial number flagged by OCR.',
+      updatedAt: daysFromToday(-3),
+    },
+    externalScholarships: [],
+  },
+  {
+    _id: 'stu_005',
+    name: 'Karthik Subramanian',
+    email: 'karthik.s@annauniv.edu',
+    phone: '+91 98401 77621',
+    reverificationRequested: false,
+    profile: {
+      personal: {
+        fullName: 'Karthik Subramanian Iyer',
+        dob: '2003-06-19',
+        gender: 'Male',
+        category: 'EWS',
+        state: 'Tamil Nadu',
+        address: '22, Gandhi Nagar 2nd Main Road, Adyar, Chennai, Tamil Nadu 600020',
+        aadhaarLast4: '5518',
+      },
+      education: {
+        college: 'Anna University, Chennai',
+        course: 'B.E. Electronics',
+        yearOfStudy: '4th Year',
+        cgpa: 9.15,
+        rollNumber: 'AU2023ECE054',
+      },
+      family: {
+        fatherName: 'Subramanian Venkataraman',
+        motherName: 'Radha Subramanian',
+        occupation: 'Temple Accountant',
+        annualIncome: 145000,
+        familyMembers: 4,
+      },
+    },
+    documents: [
+      { _id: 'doc_501', docType: 'Income Certificate', filePath: '/mock-docs/karthik-income.pdf' },
+      { _id: 'doc_502', docType: 'Previous Year Marksheet', filePath: '/mock-docs/karthik-marksheet.pdf' },
+      { _id: 'doc_503', docType: 'Bank Passbook Front Page', filePath: '/mock-docs/karthik-bank.pdf' },
+    ],
+    verification: {
+      status: 'admin_verified',
+      aiChecks: [
+        { field: 'Full Name', entered: 'Karthik Subramanian Iyer', found: 'Karthik Subramanian Iyer', match: true },
+        { field: 'Annual Family Income', entered: '₹1,45,000', found: '₹1,45,000', match: true },
+        { field: 'CGPA', entered: '9.15', found: '9.15', match: true },
+      ],
+      adminRemark: 'All documents verified against state e-District portal.',
+      updatedAt: daysFromToday(-5),
+    },
+    externalScholarships: [
+      { _id: 'ext_501', name: 'Tamil Nadu First Graduate Concession', provider: 'DOTE Tamil Nadu', amount: 25000, verified: true },
+    ],
+  },
+  {
+    _id: 'stu_006',
+    name: 'Ananya Iyer',
+    email: 'ananya.iyer@jadavpuruniv.in',
+    phone: '+91 98310 44290',
+    reverificationRequested: false,
+    profile: {
+      personal: {
+        fullName: 'Ananya Krishnan Iyer',
+        dob: '2004-03-11',
+        gender: 'Female',
+        category: 'General',
+        state: 'West Bengal',
+        address: '45B, Lake Gardens, Kolkata, West Bengal 700045',
+        aadhaarLast4: '6124',
+      },
+      education: {
+        college: 'Jadavpur University',
+        course: 'B.Sc Physics',
+        yearOfStudy: '3rd Year',
+        cgpa: 9.05,
+        rollNumber: 'JU2024PHY011',
+      },
+      family: {
+        fatherName: 'Krishnan Narayanan Iyer',
+        motherName: 'Meenakshi Iyer',
+        occupation: 'Private Bank Clerk',
+        annualIncome: 280000,
+        familyMembers: 3,
+      },
+    },
+    documents: [
+      { _id: 'doc_601', docType: 'Income Certificate', filePath: '/mock-docs/ananya-income.pdf' },
+      { _id: 'doc_602', docType: 'Previous Year Marksheet', filePath: '/mock-docs/ananya-marksheet.pdf' },
+    ],
+    verification: {
+      status: 'admin_verified',
+      aiChecks: [
+        { field: 'Full Name', entered: 'Ananya Krishnan Iyer', found: 'Ananya Krishnan Iyer', match: true },
+        { field: 'Annual Family Income', entered: '₹2,80,000', found: '₹2,80,000', match: true },
+        { field: 'CGPA', entered: '9.05', found: '9.05', match: true },
+      ],
+      adminRemark: 'Verified without discrepancies.',
+      updatedAt: daysFromToday(-7),
+    },
+    externalScholarships: [],
+  },
+  {
+    _id: 'stu_007',
+    name: 'Vikram Rathore',
+    email: 'vikram.rathore@dtu.ac.in',
+    phone: '+91 98112 65403',
+    reverificationRequested: false,
+    profile: {
+      personal: {
+        fullName: 'Vikram Singh Rathore',
+        dob: '2004-07-27',
+        gender: 'Male',
+        category: 'General',
+        state: 'Rajasthan',
+        address: '19, Shastri Nagar, Jodhpur, Rajasthan 342003',
+        aadhaarLast4: '2087',
+      },
+      education: {
+        college: 'DTU Delhi',
+        course: 'B.Tech Mechanical',
+        yearOfStudy: '2nd Year',
+        cgpa: 7.42,
+        rollNumber: 'DTU2025ME088',
+      },
+      family: {
+        fatherName: 'Mahendra Singh Rathore',
+        motherName: 'Kavita Rathore',
+        occupation: 'Transport Contractor',
+        annualIncome: 520000,
+        familyMembers: 5,
+      },
+    },
+    documents: [
+      { _id: 'doc_701', docType: 'Income Certificate', filePath: '/mock-docs/vikram-income.pdf' },
+      { _id: 'doc_702', docType: 'Previous Year Marksheet', filePath: '/mock-docs/vikram-marksheet.pdf' },
+    ],
+    verification: {
+      status: 'rejected',
+      aiChecks: [
+        { field: 'Full Name', entered: 'Vikram Singh Rathore', found: 'Vikram Singh Rathore', match: true },
+        { field: 'Annual Family Income', entered: '₹2,50,000', found: '₹5,20,000', match: false },
+      ],
+      adminRemark: 'Uploaded ITR and income certificate show ₹5,20,000, exceeding the ₹3,00,000 ceiling.',
+      updatedAt: daysFromToday(-4),
+    },
+    externalScholarships: [],
+  },
+];
+
+export const INITIAL_SCHOLARSHIPS = [
+  {
+    _id: 'sch_001',
+    name: 'Post-Matric Merit-cum-Means Scholarship',
+    provider: 'Directorate of Higher Education, Maharashtra',
+    amount: 50000,
+    slots: 25,
+    deadline: daysFromToday(-4),
+    description:
+      'Financial assistance for meritorious undergraduate and postgraduate students from economically weaker families enrolled in recognised technical and degree institutions.',
+    criteria: {
+      minCgpa: 7.5,
+      maxIncome: 300000,
+      categories: ['OBC', 'SC', 'ST', 'EWS', 'Minority'],
+      genders: ['Male', 'Female', 'Other'],
+      states: ['Maharashtra', 'Telangana', 'Karnataka'],
+      courses: ['B.Tech Computer Science', 'B.Tech Mechanical', 'B.E. Electronics'],
+    },
+    requiredDocs: [
+      'Income Certificate',
+      'Caste / Category Certificate',
+      'Previous Year Marksheet',
+      'Bonafide Student Certificate',
+    ],
+    isActive: true,
+    applicantsCount: 5,
+  },
+  {
+    _id: 'sch_002',
+    name: 'Pragati Technical Education Grant',
+    provider: 'All India Council for Technical Education (AICTE)',
+    amount: 60000,
+    slots: 15,
+    deadline: daysFromToday(18),
+    description:
+      'Supports girl students pursuing degree-level technical courses across AICTE-approved engineering colleges.',
+    criteria: {
+      minCgpa: 8.0,
+      maxIncome: 400000,
+      categories: ['General', 'OBC', 'SC', 'ST', 'EWS'],
+      genders: ['Female'],
+      states: ['Maharashtra', 'Kerala', 'Tamil Nadu', 'Karnataka', 'West Bengal'],
+      courses: ['B.Tech Computer Science', 'B.Tech Mechanical', 'B.E. Electronics', 'B.Arch'],
+    },
+    requiredDocs: [
+      'Aadhaar Card',
+      'Income Certificate',
+      'Previous Year Marksheet',
+      'Bonafide Student Certificate',
+    ],
+    isActive: true,
+    applicantsCount: 3,
+  },
+  {
+    _id: 'sch_003',
+    name: 'Dr. Ambedkar Post-Graduate Excellence Award',
+    provider: 'Ministry of Social Justice & Empowerment',
+    amount: 75000,
+    slots: 10,
+    deadline: daysFromToday(-8),
+    description:
+      'Merit fellowship covering tuition and academic stipends for high-achieving students in engineering, sciences, and medicine.',
+    criteria: {
+      minCgpa: 8.2,
+      maxIncome: 250000,
+      categories: ['SC', 'ST', 'OBC', 'EWS'],
+      genders: ['Male', 'Female', 'Other'],
+      states: ['Maharashtra', 'Tamil Nadu', 'Delhi', 'Rajasthan', 'Gujarat'],
+      courses: ['B.Tech Computer Science', 'B.Tech Mechanical', 'B.E. Electronics', 'MBBS'],
+    },
+    requiredDocs: [
+      'Income Certificate',
+      'Caste / Category Certificate',
+      'Previous Year Marksheet',
+      'Bank Passbook Front Page',
+    ],
+    isActive: true,
+    applicantsCount: 3,
+  },
+  {
+    _id: 'sch_004',
+    name: 'State Minority Higher Studies Fellowship',
+    provider: 'State Minority Welfare Department',
+    amount: 45000,
+    slots: 30,
+    deadline: daysFromToday(26),
+    description:
+      'Annual tuition and hostel support for students from notified minority communities enrolled in full-time degree programmes.',
+    criteria: {
+      minCgpa: 7.0,
+      maxIncome: 250000,
+      categories: ['Minority'],
+      genders: ['Male', 'Female', 'Other'],
+      states: ['Telangana', 'Maharashtra', 'Kerala', 'West Bengal'],
+      courses: ['B.Tech Computer Science', 'B.Com Honours', 'B.Sc Physics'],
+    },
+    requiredDocs: [
+      'Income Certificate',
+      'Domicile Certificate',
+      'Previous Year Marksheet',
+      'Bonafide Student Certificate',
+    ],
+    isActive: true,
+    applicantsCount: 2,
+  },
+  {
+    _id: 'sch_005',
+    name: 'Vidya Lakshmi STEM Support',
+    provider: 'National Science Foundation India',
+    amount: 40000,
+    slots: 20,
+    deadline: daysFromToday(-20),
+    description:
+      'Archived cycle for undergraduate pure science and mathematics students.',
+    criteria: {
+      minCgpa: 8.0,
+      maxIncome: 350000,
+      categories: ['General', 'EWS', 'OBC'],
+      genders: ['Male', 'Female', 'Other'],
+      states: ['West Bengal', 'Tamil Nadu', 'Kerala'],
+      courses: ['B.Sc Physics', 'M.Sc Chemistry'],
+    },
+    requiredDocs: ['Income Certificate', 'Previous Year Marksheet'],
+    isActive: false,
+    applicantsCount: 1,
+  },
+];
+
+export const INITIAL_APPLICATIONS_BY_SCHOLARSHIP = {
+  sch_001: [
+    {
+      application: {
+        _id: 'app_101',
+        trackingId: 'PAT-2026-1042',
+        status: 'reverification_required',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-11-18 10:15', actor: 'Aarav Deshmukh' },
+          { status: 'under_review', remark: 'Assigned for document check', timestamp: '2026-11-24 14:30', actor: 'System' },
+          { status: 'reverification_required', remark: 'Income figure mismatch flagged; updated certificate requested', timestamp: '2026-12-16 11:20', actor: 'Dr. Rajeshwari Kulkarni' },
+        ],
+      },
+      studentId: 'stu_001',
+      priorityScore: 91.4,
+      estimatedRank: 1,
+      externallyCovered: false,
+    },
+    {
+      application: {
+        _id: 'app_102',
+        trackingId: 'PAT-2026-1089',
+        status: 'verified',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-11-20 09:40', actor: 'Karthik Subramanian' },
+          { status: 'verified', remark: 'Documents and income verified', timestamp: '2026-12-02 16:05', actor: 'Dr. Rajeshwari Kulkarni' },
+        ],
+      },
+      studentId: 'stu_005',
+      priorityScore: 94.8,
+      estimatedRank: 2,
+      externallyCovered: true,
+    },
+    {
+      application: {
+        _id: 'app_103',
+        trackingId: 'PAT-2026-1114',
+        status: 'submitted',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-12-01 12:10', actor: 'Mohammed Faizan' },
+        ],
+      },
+      studentId: 'stu_003',
+      priorityScore: 88.2,
+      estimatedRank: 3,
+      externallyCovered: true,
+    },
+    {
+      application: {
+        _id: 'app_104',
+        trackingId: 'PAT-2026-1156',
+        status: 'under_review',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-12-04 17:45', actor: 'Sneha Patil' },
+          { status: 'under_review', remark: 'Queued for OCR check', timestamp: '2026-12-06 10:00', actor: 'System' },
+        ],
+      },
+      studentId: 'stu_004',
+      priorityScore: 85.6,
+      estimatedRank: 4,
+      externallyCovered: false,
+    },
+    {
+      application: {
+        _id: 'app_105',
+        trackingId: 'PAT-2026-1190',
+        status: 'approved',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-11-15 11:00', actor: 'Priya Nair' },
+          { status: 'verified', remark: 'All records verified', timestamp: '2026-11-28 15:10', actor: 'Dr. Rajeshwari Kulkarni' },
+          { status: 'approved', remark: 'Approved under merit quota', timestamp: '2026-12-15 14:00', actor: 'Dr. Rajeshwari Kulkarni' },
+        ],
+      },
+      studentId: 'stu_002',
+      priorityScore: 93.1,
+      estimatedRank: 5,
+      externallyCovered: false,
+    },
+  ],
+  sch_002: [
+    {
+      application: {
+        _id: 'app_201',
+        trackingId: 'PAT-2026-2011',
+        status: 'verified',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-12-02 10:30', actor: 'Priya Nair' },
+          { status: 'verified', remark: 'Bonafide and marksheet verified', timestamp: '2026-12-10 11:45', actor: 'Dr. Rajeshwari Kulkarni' },
+        ],
+      },
+      studentId: 'stu_002',
+      priorityScore: 95.2,
+      estimatedRank: 1,
+      externallyCovered: false,
+    },
+    {
+      application: {
+        _id: 'app_202',
+        trackingId: 'PAT-2026-2034',
+        status: 'reverification_required',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-12-05 15:15', actor: 'Sneha Patil' },
+          { status: 'reverification_required', remark: 'Caste certificate serial mismatch requires confirmation', timestamp: '2026-12-14 09:50', actor: 'Dr. Rajeshwari Kulkarni' },
+        ],
+      },
+      studentId: 'stu_004',
+      priorityScore: 86.0,
+      estimatedRank: 2,
+      externallyCovered: false,
+    },
+    {
+      application: {
+        _id: 'app_203',
+        trackingId: 'PAT-2026-2078',
+        status: 'verified',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-12-08 13:20', actor: 'Ananya Iyer' },
+          { status: 'verified', remark: 'Profile already admin verified', timestamp: '2026-12-11 16:40', actor: 'Dr. Rajeshwari Kulkarni' },
+        ],
+      },
+      studentId: 'stu_006',
+      priorityScore: 90.5,
+      estimatedRank: 3,
+      externallyCovered: false,
+    },
+  ],
+  sch_003: [
+    {
+      application: {
+        _id: 'app_301',
+        trackingId: 'PAT-2026-3005',
+        status: 'verified',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-11-12 09:10', actor: 'Karthik Subramanian' },
+          { status: 'verified', remark: 'Verified for final committee decision', timestamp: '2026-12-01 12:30', actor: 'Dr. Rajeshwari Kulkarni' },
+        ],
+      },
+      studentId: 'stu_005',
+      priorityScore: 95.0,
+      estimatedRank: 1,
+      externallyCovered: true,
+    },
+    {
+      application: {
+        _id: 'app_302',
+        trackingId: 'PAT-2026-3019',
+        status: 'submitted',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-11-29 18:05', actor: 'Aarav Deshmukh' },
+        ],
+      },
+      studentId: 'stu_001',
+      priorityScore: 89.7,
+      estimatedRank: 2,
+      externallyCovered: false,
+    },
+    {
+      application: {
+        _id: 'app_303',
+        trackingId: 'PAT-2026-3044',
+        status: 'verified',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-11-30 14:20', actor: 'Sneha Patil' },
+          { status: 'verified', remark: 'Academic records verified', timestamp: '2026-12-09 10:15', actor: 'Dr. Rajeshwari Kulkarni' },
+        ],
+      },
+      studentId: 'stu_004',
+      priorityScore: 84.9,
+      estimatedRank: 3,
+      externallyCovered: false,
+    },
+  ],
+  sch_004: [
+    {
+      application: {
+        _id: 'app_401',
+        trackingId: 'PAT-2026-4012',
+        status: 'submitted',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-12-11 11:05', actor: 'Mohammed Faizan' },
+        ],
+      },
+      studentId: 'stu_003',
+      priorityScore: 92.0,
+      estimatedRank: 1,
+      externallyCovered: true,
+    },
+  ],
+  sch_005: [
+    {
+      application: {
+        _id: 'app_501',
+        trackingId: 'PAT-2026-5003',
+        status: 'approved',
+        history: [
+          { status: 'submitted', remark: 'Application submitted online', timestamp: '2026-10-15 10:00', actor: 'Ananya Iyer' },
+          { status: 'verified', remark: 'Verified', timestamp: '2026-10-25 14:00', actor: 'Dr. Rajeshwari Kulkarni' },
+          { status: 'approved', remark: 'Sanctioned for 2026-27 cycle', timestamp: '2026-11-30 16:00', actor: 'Dr. Rajeshwari Kulkarni' },
+        ],
+      },
+      studentId: 'stu_006',
+      priorityScore: 91.8,
+      estimatedRank: 1,
+      externallyCovered: false,
+    },
+  ],
+};
+
+export const INITIAL_NOTIFICATIONS = [
+  {
+    _id: 'notif_001',
+    title: 'Re-verification requested',
+    message: 'Aarav Deshmukh uploaded a revised Tehsildar income certificate for verification.',
+    type: 'warning',
+    read: false,
+    createdAt: '2 hours ago',
+    link: '/admin/verification',
+  },
+  {
+    _id: 'notif_002',
+    title: 'Final decisions open',
+    message: 'Post-Matric Merit-cum-Means Scholarship deadline has passed. 4 applications await review.',
+    type: 'info',
+    read: false,
+    createdAt: 'Yesterday',
+    link: '/admin/scholarships/sch_001',
+  },
+  {
+    _id: 'notif_003',
+    title: 'AI check flagged mismatch',
+    message: 'Sneha Patil caste certificate serial number differed by 1 digit in OCR scan.',
+    type: 'warning',
+    read: true,
+    createdAt: '3 days ago',
+    link: '/admin/verification',
+  },
+];

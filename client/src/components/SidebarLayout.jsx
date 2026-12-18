@@ -1,22 +1,43 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { Bell, LogOut, Menu, X } from 'lucide-react';
+import { getNotifications, markNotificationRead } from '../api/admin';
 import { timeAgo } from '../utils/format';
 
 export default function SidebarLayout({
   navItems,
   homePath,
   avatarInitials = 'U',
-  notifications = [],
+  notifications: notificationsProp,
   onNotificationClick,
   onLogout,
+  isAdmin = false,
   children,
 }) {
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [adminNotifications, setAdminNotifications] = useState([]);
   const notifRef = useRef(null);
 
+  const usesInternalAdminNotifs = isAdmin && notificationsProp === undefined;
+  const notifications = usesInternalAdminNotifs
+    ? adminNotifications
+    : notificationsProp || [];
   const unreadCount = notifications.filter((n) => !n.read).length;
+
+  useEffect(() => {
+    if (!usesInternalAdminNotifs) return;
+    let mounted = true;
+    getNotifications()
+      .then((data) => {
+        if (mounted) setAdminNotifications(data || []);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [usesInternalAdminNotifs]);
 
   useEffect(() => {
     function handleOutsideClick(e) {
@@ -37,6 +58,32 @@ export default function SidebarLayout({
       document.removeEventListener('keydown', handleEscape);
     };
   }, []);
+
+  const handleItemClick = async (item) => {
+    setNotifOpen(false);
+    if (onNotificationClick) {
+      onNotificationClick(item);
+      return;
+    }
+    if (usesInternalAdminNotifs) {
+      try {
+        await markNotificationRead(item._id);
+        setAdminNotifications((prev) =>
+          prev.map((n) => (n._id === item._id ? { ...n, read: true } : n))
+        );
+      } catch {
+        // ignore
+      }
+      if (item.link) {
+        navigate(item.link);
+      }
+    }
+  };
+
+  const profilePath =
+    isAdmin || String(homePath).startsWith('/admin')
+      ? '/admin/profile'
+      : '/profile';
 
   const renderSidebarContent = (onNavigate) => (
     <>
@@ -173,12 +220,7 @@ export default function SidebarLayout({
                         <li key={item._id}>
                           <button
                             type="button"
-                            onClick={() => {
-                              setNotifOpen(false);
-                              if (onNotificationClick) {
-                                onNotificationClick(item);
-                              }
-                            }}
+                            onClick={() => handleItemClick(item)}
                             className={`flex w-full items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-background ${
                               item.read ? 'bg-white' : 'bg-primary-tint/35'
                             }`}
@@ -189,6 +231,11 @@ export default function SidebarLayout({
                               }`}
                             />
                             <div className="min-w-0 flex-1">
+                              {item.title && (
+                                <p className="text-xs font-semibold text-text">
+                                  {item.title}
+                                </p>
+                              )}
                               <p className="text-xs leading-relaxed text-text">
                                 {item.message}
                               </p>
@@ -206,7 +253,7 @@ export default function SidebarLayout({
             </div>
 
             <Link
-              to={homePath === '/home' ? '/profile' : '/admin/profile'}
+              to={profilePath}
               aria-label="User profile"
               className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-primary-tint text-xs font-semibold text-primary"
             >

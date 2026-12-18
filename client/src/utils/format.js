@@ -6,8 +6,10 @@ export function formatINR(amount) {
 
 export function formatDate(iso) {
   if (!iso) return '—';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(iso))
+    ? new Date(`${iso}T00:00:00`)
+    : new Date(iso);
+  if (Number.isNaN(date.getTime())) return String(iso);
   return date.toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
@@ -38,13 +40,18 @@ export function formatFileSize(bytes) {
 
 export function getDaysLeft(deadlineIso) {
   if (!deadlineIso) return 0;
-  const diff = new Date(deadlineIso).getTime() - Date.now();
+  const target = /^\d{4}-\d{2}-\d{2}$/.test(String(deadlineIso))
+    ? new Date(`${deadlineIso}T23:59:59`)
+    : new Date(deadlineIso);
+  const diff = target.getTime() - Date.now();
   return Math.ceil(diff / (24 * 60 * 60 * 1000));
 }
 
 export function timeAgo(iso) {
   if (!iso) return '';
-  const diffSeconds = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  const ts = new Date(iso).getTime();
+  if (Number.isNaN(ts)) return String(iso);
+  const diffSeconds = Math.max(0, Math.floor((Date.now() - ts) / 1000));
   if (diffSeconds < 60) return 'Just now';
   const mins = Math.floor(diffSeconds / 60);
   if (mins < 60) return `${mins}m ago`;
@@ -56,7 +63,11 @@ export function timeAgo(iso) {
 }
 
 export function getInitials(name = '') {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const parts = name
+    .replace(/^(Dr\.|Mr\.|Ms\.|Mrs\.)\s+/i, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   if (parts.length === 0) return 'ST';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();

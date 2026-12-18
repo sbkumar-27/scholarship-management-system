@@ -7,5 +7,8 @@ export { default as Table } from './Table';
 export { default as EmptyState } from './EmptyState';
 export { default as PageHeader } from './PageHeader';
 export { default as Modal } from './Modal';
+export { default as SidePanel } from './SidePanel';
+export { default as LoadingState } from './LoadingState';
+export { ToastProvider, useToast } from './Toast';
 export { default as StudentLayout } from './StudentLayout';
 export { default as AdminLayout } from './AdminLayout';
