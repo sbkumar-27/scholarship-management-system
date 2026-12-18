@@ -1,0 +1,6 @@
+module.exports = {
+  MAX_APPROVED: 2,
+  MARKS_WEIGHT: 0.6,
+  INCOME_WEIGHT: 0.4,
+  INCOME_CAP: 800000,
+};
