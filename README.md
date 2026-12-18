@@ -101,7 +101,7 @@ server/          Express backend
 ## Team
 
 - Bagavath Kumar S: team lead, admin module, AI verification, integration
-- _Name_: backend, database, ranking and application logic
-- _Name_: student module and onboarding
+- Raghul M: backend, database, ranking and application logic
+- Gokul P: student module and onboarding
 
 Built for INFINIX 26.
