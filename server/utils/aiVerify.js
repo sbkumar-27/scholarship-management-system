@@ -229,6 +229,7 @@ async function verifyStudentDocuments(user) {
 
     return { ok: true, status, aiChecks };
   } catch (error) {
+    console.error('Gemini verification failed:', error);
     return {
       ok: false,
       reason: error?.message || 'AI verification failed',

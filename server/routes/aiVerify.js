@@ -19,6 +19,7 @@ router.post('/me/ai-verify', auth, studentOnly, async (req, res) => {
     const result = await verifyStudentDocuments(user);
 
     if (!result.ok) {
+      console.error('AI verification unavailable:', result.reason);
       user.verification = {
         ...(user.verification || {}),
         status: 'pending',
@@ -27,7 +28,7 @@ router.post('/me/ai-verify', auth, studentOnly, async (req, res) => {
 
       return res.status(200).json({
         status: 'pending',
-        message: 'Sent for manual verification',
+        message: `Sent for manual verification: ${result.reason || 'AI verification unavailable'}`,
       });
     }
 
@@ -41,7 +42,7 @@ router.post('/me/ai-verify', auth, studentOnly, async (req, res) => {
     const notifMessage =
       result.status === 'ai_verified'
         ? 'Your documents were verified'
-        : 'Some details need admin review';
+        : "Some details didn't match your documents. An admin will review them.";
 
     try {
       await Notification.create({
@@ -59,10 +60,10 @@ router.post('/me/ai-verify', auth, studentOnly, async (req, res) => {
       message: notifMessage,
     });
   } catch (error) {
-    console.error('AI verification route error:', error.message);
+    console.error('AI verification route error:', error);
     return res.status(200).json({
       status: 'pending',
-      message: 'Sent for manual verification',
+      message: `Sent for manual verification: ${error.message || 'Unexpected error'}`,
     });
   }
 });

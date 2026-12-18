@@ -13,6 +13,7 @@ import {
 import {
   CHANCE_VARIANT,
   formatINR,
+  formatYear,
   getDaysLeft,
   getInitials,
   timeAgo,
@@ -105,7 +106,7 @@ export default function HomePage() {
                   ? ` · ${user.profile.education.course}`
                   : ''}
                 {user?.profile?.education?.year
-                  ? ` · ${user.profile.education.year}`
+                  ? ` · ${formatYear(user.profile.education.year)}`
                   : ''}
               </p>
             </div>

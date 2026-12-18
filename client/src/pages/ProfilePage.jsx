@@ -41,6 +41,7 @@ import {
 import {
   formatDate,
   formatINR,
+  formatYear,
   getInitials,
   VERIFICATION_META,
 } from '../utils/format';
@@ -380,7 +381,7 @@ export default function ProfilePage() {
             <dl className="grid grid-cols-1 gap-3">
               <DetailRow label="College" value={education.college} />
               <DetailRow label="Course" value={education.course} />
-              <DetailRow label="Year" value={education.year} />
+              <DetailRow label="Year" value={formatYear(education.year)} />
               <DetailRow
                 label="CGPA"
                 value={education.cgpa !== '' && education.cgpa != null ? String(education.cgpa) : '—'}

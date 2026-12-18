@@ -62,6 +62,20 @@ export function timeAgo(iso) {
   return formatDate(iso);
 }
 
+export function formatYear(year) {
+  if (year === null || year === undefined || year === '') return '—';
+  const map = {
+    1: '1st year',
+    2: '2nd year',
+    3: '3rd year',
+    4: '4th year',
+    5: '5th year',
+  };
+  const num = Number(year);
+  if (!Number.isNaN(num) && map[num]) return map[num];
+  return String(year).replace(/\bYear\b/i, 'year');
+}
+
 export function getInitials(name = '') {
   const parts = name
     .replace(/^(Dr\.|Mr\.|Ms\.|Mrs\.)\s+/i, '')

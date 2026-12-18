@@ -27,7 +27,7 @@ import {
 } from '../api/admin';
 import { getFileUrl } from '../api/client';
 import { DOC_LABEL_MAP } from '../utils/constants';
-import { formatDate, formatINR } from '../utils/format';
+import { formatDate, formatINR, formatYear } from '../utils/format';
 
 const TABS = [
   { key: 'pending', label: 'Pending' },
@@ -401,10 +401,10 @@ export default function AdminVerificationPage() {
                   <p className="text-xs text-muted">Course & Year</p>
                   <p className="font-medium text-text">
                     {selectedStudent.profile?.education?.course} (
-                    {selectedStudent.profile?.education?.yearOfStudy ||
-                      (selectedStudent.profile?.education?.year
-                        ? `Year ${selectedStudent.profile.education.year}`
-                        : '-')}
+                    {formatYear(
+                      selectedStudent.profile?.education?.yearOfStudy ||
+                        selectedStudent.profile?.education?.year
+                    )}
                     )
                   </p>
                 </div>

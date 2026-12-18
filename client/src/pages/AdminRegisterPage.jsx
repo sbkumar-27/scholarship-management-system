@@ -13,6 +13,7 @@ export default function AdminRegisterPage() {
     phone: '',
     designation: '',
     password: '',
+    inviteCode: '',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -24,7 +25,14 @@ export default function AdminRegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (!form.name.trim() || !form.email.trim() || !form.phone.trim() || !form.designation.trim() || !form.password) {
+    if (
+      !form.name.trim() ||
+      !form.email.trim() ||
+      !form.phone.trim() ||
+      !form.designation.trim() ||
+      !form.password ||
+      !form.inviteCode.trim()
+    ) {
       setError('All fields are required.');
       return;
     }
@@ -100,6 +108,15 @@ export default function AdminRegisterPage() {
             placeholder="Create password"
             value={form.password}
             onChange={handleChange('password')}
+            required
+          />
+          <Input
+            id="inviteCode"
+            label="Admin Invite Code"
+            type="password"
+            placeholder="Enter the admin invite code"
+            value={form.inviteCode}
+            onChange={handleChange('inviteCode')}
             required
           />
           <Button type="submit" className="mt-1 w-full" disabled={loading}>

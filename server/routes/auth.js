@@ -13,7 +13,7 @@ function signToken(user) {
 
 router.post('/register', async (req, res, next) => {
   try {
-    const { name, email, phone, designation, password, role } = req.body;
+    const { name, email, phone, designation, password, role, inviteCode } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({ message: 'Name, email, and password are required' });
@@ -23,9 +23,12 @@ router.post('/register', async (req, res, next) => {
       return res.status(400).json({ message: 'Password must be at least 6 characters long' });
     }
 
-    const userRole = role || 'student';
-    if (!['student', 'admin'].includes(userRole)) {
-      return res.status(400).json({ message: 'Role must be either student or admin' });
+    const userRole = role === 'admin' ? 'admin' : 'student';
+    if (
+      userRole === 'admin' &&
+      (!process.env.ADMIN_INVITE_CODE || inviteCode !== process.env.ADMIN_INVITE_CODE)
+    ) {
+      return res.status(403).json({ message: 'Invalid admin invite code' });
     }
 
     const normalizedEmail = String(email).trim().toLowerCase();

@@ -21,13 +21,14 @@ export async function loginAdmin({ email, password }) {
 }
 
 // POST /auth/register -> { token, user }
-export async function registerAdmin({ name, email, phone, designation, password }) {
+export async function registerAdmin({ name, email, phone, designation, password, inviteCode }) {
   const { data } = await api.post('/auth/register', {
     name,
     email,
     phone,
     designation,
     password,
+    inviteCode,
     role: 'admin',
   });
   setStoredAuth({ token: data.token, user: data.user });

@@ -53,11 +53,11 @@ export const INDIAN_STATES = [
 export const CATEGORIES = ['General', 'OBC', 'SC', 'ST', 'EWS'];
 export const GENDERS = ['Female', 'Male', 'Other'];
 export const STUDY_YEARS = [
-  { value: 1, label: '1st Year' },
-  { value: 2, label: '2nd Year' },
-  { value: 3, label: '3rd Year' },
-  { value: 4, label: '4th Year' },
-  { value: 5, label: '5th Year' },
+  { value: 1, label: '1st year' },
+  { value: 2, label: '2nd year' },
+  { value: 3, label: '3rd year' },
+  { value: 4, label: '4th year' },
+  { value: 5, label: '5th year' },
 ];
 
 export const CRITERIA_OPTIONS = {

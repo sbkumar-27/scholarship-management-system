@@ -27,6 +27,7 @@ export default function AdminLayout({ children }) {
       navItems={ADMIN_NAV}
       homePath="/admin/home"
       avatarInitials={initials}
+      user={admin}
       onLogout={handleLogout}
       isAdmin
     >

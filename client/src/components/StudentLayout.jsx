@@ -9,6 +9,7 @@ import {
   markNotificationRead,
   subscribeStudentState,
 } from '../api/student';
+import { getStoredUser } from '../api/client';
 import { getInitials } from '../utils/format';
 
 const STUDENT_NAV = [
@@ -20,13 +21,13 @@ const STUDENT_NAV = [
 
 export default function StudentLayout({ children }) {
   const navigate = useNavigate();
-  const [initials, setInitials] = useState('ST');
+  const [user, setUser] = useState(() => getStoredUser());
   const [notifications, setNotifications] = useState([]);
 
   const refreshHeaderData = useCallback(async () => {
     try {
-      const [user, notifs] = await Promise.all([getMe(), getNotifications()]);
-      setInitials(getInitials(user?.name));
+      const [me, notifs] = await Promise.all([getMe(), getNotifications()]);
+      setUser(me);
       setNotifications(notifs || []);
     } catch {
       // Keep fallback state if unauthenticated
@@ -54,7 +55,8 @@ export default function StudentLayout({ children }) {
     <SidebarLayout
       navItems={STUDENT_NAV}
       homePath="/home"
-      avatarInitials={initials}
+      avatarInitials={getInitials(user?.name)}
+      user={user}
       notifications={notifications}
       onNotificationClick={handleNotificationClick}
       onLogout={handleLogout}
