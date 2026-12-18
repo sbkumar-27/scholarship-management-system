@@ -1,6 +1,11 @@
 import React from 'react';
 
-export default function Table({ columns = [], data = [], emptyMessage = 'No records found.' }) {
+export default function Table({
+  columns = [],
+  data = [],
+  emptyMessage = 'No records found.',
+  getRowClassName,
+}) {
   return (
     <div className="overflow-x-auto rounded-[6px] border border-border bg-white">
       <table className="w-full border-collapse text-left text-sm">
@@ -30,7 +35,9 @@ export default function Table({ columns = [], data = [], emptyMessage = 'No reco
             data.map((row, rowIndex) => (
               <tr
                 key={row.id || rowIndex}
-                className="border-b border-border last:border-b-0"
+                className={`border-b border-border last:border-b-0 ${
+                  getRowClassName ? getRowClassName(row) : ''
+                }`}
               >
                 {columns.map((column) => (
                   <td key={column.key} className="px-4 py-3 text-text">
