@@ -91,9 +91,14 @@ export default function SidebarLayout({
         <Link
           to={homePath}
           onClick={onNavigate}
-          className="text-lg font-semibold tracking-tight text-primary"
+          className="flex flex-col leading-tight"
         >
-          Patrata
+          <span className="text-base font-semibold tracking-tight text-primary">
+            Akatsuki
+          </span>
+          <span className="text-[11px] font-medium text-muted">
+            Scholarship Portal
+          </span>
         </Link>
         {onNavigate && (
           <button
@@ -174,8 +179,11 @@ export default function SidebarLayout({
             >
               <Menu className="h-4 w-4" />
             </button>
-            <Link to={homePath} className="text-base font-semibold text-primary">
-              Patrata
+            <Link to={homePath} className="flex flex-col leading-tight">
+              <span className="text-sm font-semibold text-primary">Akatsuki</span>
+              <span className="text-[10px] font-medium text-muted">
+                Scholarship Portal
+              </span>
             </Link>
           </div>
 

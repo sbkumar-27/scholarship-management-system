@@ -46,7 +46,7 @@ export default function AdminRegisterPage() {
       <Card className="w-full max-w-md">
         <div className="flex items-center gap-2 text-primary">
           <ShieldCheck className="h-5 w-5" />
-          <h1 className="text-lg font-semibold">Patrata</h1>
+          <h1 className="text-lg font-semibold">Akatsuki Scholarship Portal</h1>
         </div>
         <p className="mt-1 text-sm text-muted">Administrator Registration</p>
 
@@ -70,7 +70,7 @@ export default function AdminRegisterPage() {
             id="email"
             label="Official Email"
             type="email"
-            placeholder="officer@patrata.gov.in"
+            placeholder="officer@akatsuki.edu.in"
             value={form.email}
             onChange={handleChange('email')}
             required
