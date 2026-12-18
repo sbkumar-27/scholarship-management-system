@@ -25,6 +25,8 @@ import {
   updateStudentVerification,
   verifyExternalScholarship,
 } from '../api/admin';
+import { getFileUrl } from '../api/client';
+import { DOC_LABEL_MAP } from '../utils/constants';
 import { formatDate, formatINR } from '../utils/format';
 
 const TABS = [
@@ -40,44 +42,6 @@ const STATUS_BADGE = {
   admin_verified: { label: 'Verified', variant: 'success' },
   rejected: { label: 'Rejected', variant: 'danger' },
 };
-
-function openMockDocumentInNewTab(student, doc) {
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>${doc.docType} - ${student.name}</title>
-  <style>
-    body { font-family: "IBM Plex Sans", system-ui, sans-serif; background: #FAFAF7; color: #1C1C1A; padding: 40px; }
-    .sheet { max-width: 680px; margin: 0 auto; background: #fff; border: 1px solid #E4E4DF; border-radius: 6px; padding: 32px; }
-    .tag { display: inline-block; padding: 4px 10px; border-radius: 6px; background: #E8F0EA; color: #1F5135; font-size: 12px; font-weight: 600; }
-    h1 { font-size: 20px; margin: 16px 0 4px; }
-    p { color: #6B6B66; font-size: 14px; margin: 4px 0; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #E4E4DF; }
-    .label { font-size: 12px; color: #6B6B66; }
-    .val { font-size: 14px; font-weight: 600; margin-top: 2px; }
-  </style>
-</head>
-<body>
-  <div class="sheet">
-    <span class="tag">Patrata Document Preview</span>
-    <h1>${doc.docType}</h1>
-    <p>File reference: ${doc.filePath}</p>
-    <div class="grid">
-      <div><div class="label">Student Name</div><div class="val">${student.profile.personal.fullName}</div></div>
-      <div><div class="label">College</div><div class="val">${student.profile.education.college}</div></div>
-      <div><div class="label">Roll Number</div><div class="val">${student.profile.education.rollNumber}</div></div>
-      <div><div class="label">Annual Family Income</div><div class="val">₹${Number(student.profile.family.annualIncome).toLocaleString('en-IN')}</div></div>
-      <div><div class="label">Category</div><div class="val">${student.profile.personal.category}</div></div>
-      <div><div class="label">State</div><div class="val">${student.profile.personal.state}</div></div>
-    </div>
-  </div>
-</body>
-</html>`;
-  const blob = new Blob([html], { type: 'text/html' });
-  const url = URL.createObjectURL(blob);
-  window.open(url, '_blank', 'noopener,noreferrer');
-}
 
 export default function AdminVerificationPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -390,7 +354,7 @@ export default function AdminVerificationPage() {
                 <div>
                   <p className="text-xs text-muted">Full Name</p>
                   <p className="font-medium text-text">
-                    {selectedStudent.profile.personal.fullName}
+                    {selectedStudent.profile?.personal?.fullName || selectedStudent.name}
                   </p>
                 </div>
                 <div>
@@ -436,15 +400,21 @@ export default function AdminVerificationPage() {
                 <div>
                   <p className="text-xs text-muted">Course & Year</p>
                   <p className="font-medium text-text">
-                    {selectedStudent.profile.education.course} (
-                    {selectedStudent.profile.education.yearOfStudy})
+                    {selectedStudent.profile?.education?.course} (
+                    {selectedStudent.profile?.education?.yearOfStudy ||
+                      (selectedStudent.profile?.education?.year
+                        ? `Year ${selectedStudent.profile.education.year}`
+                        : '-')}
+                    )
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted">CGPA / Roll No.</p>
+                  <p className="text-xs text-muted">CGPA / Class 12 %</p>
                   <p className="font-medium text-text">
-                    {selectedStudent.profile.education.cgpa} ·{' '}
-                    {selectedStudent.profile.education.rollNumber}
+                    {selectedStudent.profile?.education?.cgpa ?? '-'}
+                    {selectedStudent.profile?.education?.class12Percent != null
+                      ? ` · ${selectedStudent.profile.education.class12Percent}%`
+                      : ''}
                   </p>
                 </div>
               </div>
@@ -500,17 +470,18 @@ export default function AdminVerificationPage() {
                       <div className="flex items-center gap-2.5">
                         <FileText className="h-4 w-4 text-primary" />
                         <span className="text-sm font-medium text-text">
-                          {doc.docType}
+                          {DOC_LABEL_MAP[doc.docType] || doc.docType}
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => openMockDocumentInNewTab(selectedStudent, doc)}
+                      <a
+                        href={getFileUrl(doc.filePath)}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
                       >
                         Open
                         <ExternalLink className="h-3.5 w-3.5" />
-                      </button>
+                      </a>
                     </div>
                   ))}
                 </div>

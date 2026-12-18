@@ -109,7 +109,7 @@ export default function AdminRegisterPage() {
         </form>
 
         <div className="mt-4 text-xs text-muted">
-          <Link to="/admin/login" className="text-primary hover:underline">
+          <Link to="/login" className="text-primary hover:underline">
             Already have an account? Sign in
           </Link>
         </div>

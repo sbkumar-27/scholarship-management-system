@@ -13,7 +13,7 @@ function signToken(user) {
 
 router.post('/register', async (req, res, next) => {
   try {
-    const { name, email, phone, password, role } = req.body;
+    const { name, email, phone, designation, password, role } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({ message: 'Name, email, and password are required' });
@@ -38,6 +38,7 @@ router.post('/register', async (req, res, next) => {
       name: String(name).trim(),
       email: normalizedEmail,
       phone: phone ? String(phone).trim() : '',
+      designation: designation ? String(designation).trim() : '',
       password,
       role: userRole,
     });

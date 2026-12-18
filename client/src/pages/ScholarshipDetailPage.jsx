@@ -19,6 +19,7 @@ import {
   Modal,
   PageHeader,
   StudentLayout,
+  useToast,
 } from '../components';
 import {
   applyToScholarship,
@@ -27,7 +28,7 @@ import {
   getScholarshipById,
   subscribeStudentState,
 } from '../api/student';
-import { DOC_LABEL_MAP } from '../data/mockStudent';
+import { DOC_LABEL_MAP } from '../utils/constants';
 import {
   CHANCE_VARIANT,
   formatDate,
@@ -38,6 +39,7 @@ import {
 export default function ScholarshipDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [scholarship, setScholarship] = useState(null);
@@ -78,8 +80,11 @@ export default function ScholarshipDetailPage() {
     try {
       const res = await applyToScholarship({ scholarshipId: id });
       setSubmittedTrackingId(res.trackingId);
+      showToast(`Application ${res.trackingId} submitted.`, 'success');
     } catch (err) {
-      setApplyError(err.message || 'Could not submit application.');
+      const msg = err.message || 'Could not submit application.';
+      setApplyError(msg);
+      showToast(msg, 'error');
     } finally {
       setApplying(false);
     }

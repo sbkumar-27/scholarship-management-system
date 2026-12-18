@@ -10,14 +10,14 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { Badge, Button, Card, Input, PageHeader, Select, Table } from '../components';
+import { Badge, Button, Card, Input, PageHeader, Select, Table, useToast } from '../components';
 import {
   addExternalScholarship,
   aiVerify,
   deleteExternalScholarship,
   getMe,
   updateProfile,
-  uploadDocument,
+  uploadDocuments,
 } from '../api/student';
 import {
   CATEGORIES,
@@ -25,7 +25,7 @@ import {
   GENDERS,
   INDIAN_STATES,
   STUDY_YEARS,
-} from '../data/mockStudent';
+} from '../utils/constants';
 import { formatFileSize, formatINR } from '../utils/format';
 
 const STEPS = [
@@ -42,6 +42,7 @@ const ALLOWED_EXT_REGEX = /\.(pdf|jpe?g|png)$/i;
 
 export default function OnboardingPage() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState({});
@@ -86,12 +87,19 @@ export default function OnboardingPage() {
         const user = await getMe();
         if (!active) return;
         if (user?.profile?.personal) {
-          setPersonal((prev) => ({ ...prev, ...user.profile.personal }));
+          setPersonal((prev) => ({
+            ...prev,
+            ...user.profile.personal,
+            dob: user.profile.personal.dob
+              ? String(user.profile.personal.dob).split('T')[0]
+              : '',
+          }));
         }
         if (user?.profile?.education) {
           setEducation((prev) => ({
             ...prev,
             ...user.profile.education,
+            year: user.profile.education.year != null ? String(user.profile.education.year) : '',
             cgpa: user.profile.education.cgpa ?? '',
             class12Percent: user.profile.education.class12Percent ?? '',
           }));
@@ -232,11 +240,9 @@ export default function OnboardingPage() {
         file,
         name: file.name,
         size: file.size,
-        uploaded: true,
+        uploaded: false,
       },
     }));
-
-    await uploadDocument({ docType, file });
   };
 
   const handleNext = async () => {
@@ -251,6 +257,7 @@ export default function OnboardingPage() {
           section: 'education',
           data: {
             ...education,
+            year: Number(education.year),
             cgpa: Number(education.cgpa),
             class12Percent: Number(education.class12Percent),
           },
@@ -263,9 +270,28 @@ export default function OnboardingPage() {
             annualIncome: Number(family.annualIncome),
           },
         });
+      } else if (step === 3) {
+        const filesToUpload = {};
+        Object.entries(documents).forEach(([docType, entry]) => {
+          if (entry?.file) {
+            filesToUpload[docType] = entry.file;
+          }
+        });
+        if (Object.keys(filesToUpload).length > 0) {
+          await uploadDocuments(filesToUpload);
+          setDocuments((prev) => {
+            const next = { ...prev };
+            Object.keys(filesToUpload).forEach((k) => {
+              if (next[k]) next[k] = { ...next[k], uploaded: true };
+            });
+            return next;
+          });
+        }
       }
       setErrors({});
       setStep((s) => Math.min(STEPS.length - 1, s + 1));
+    } catch (err) {
+      showToast(err.message || 'Failed to save step.', 'error');
     } finally {
       setSavingStep(false);
     }
@@ -282,6 +308,7 @@ export default function OnboardingPage() {
         section: 'education',
         data: {
           ...education,
+          year: Number(education.year),
           cgpa: Number(education.cgpa),
           class12Percent: Number(education.class12Percent),
         },
@@ -293,6 +320,17 @@ export default function OnboardingPage() {
           annualIncome: Number(family.annualIncome),
         },
       });
+
+      // Upload any newly selected documents as multipart FormData
+      const filesToUpload = {};
+      Object.entries(documents).forEach(([docType, entry]) => {
+        if (entry?.file) {
+          filesToUpload[docType] = entry.file;
+        }
+      });
+      if (Object.keys(filesToUpload).length > 0) {
+        await uploadDocuments(filesToUpload);
+      }
 
       // Sync external scholarships
       for (const id of existingExternalIds) {
@@ -314,6 +352,8 @@ export default function OnboardingPage() {
 
       const result = await aiVerify();
       setVerifyResult(result);
+    } catch (err) {
+      showToast(err.message || 'Failed to complete onboarding.', 'error');
     } finally {
       setVerifying(false);
     }
@@ -393,7 +433,7 @@ export default function OnboardingPage() {
             </div>
           </div>
 
-          <Table columns={checkColumns} data={verifyResult.checks || []} />
+          <Table columns={checkColumns} data={verifyResult.aiChecks || verifyResult.checks || []} />
 
           <div className="mt-6 flex justify-end">
             <Button onClick={() => navigate('/home')}>Go to Home</Button>
@@ -550,7 +590,7 @@ export default function OnboardingPage() {
                 label="Current Year"
                 placeholder="Select year"
                 value={education.year}
-                options={STUDY_YEARS.map((y) => ({ value: y, label: y }))}
+                options={STUDY_YEARS}
                 onChange={(e) => {
                   setEducation((ed) => ({ ...ed, year: e.target.value }));
                   setErrors((err) => ({ ...err, year: '' }));

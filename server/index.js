@@ -6,6 +6,7 @@ const mongoose = require('mongoose');
 
 const authRoutes = require('./routes/auth');
 const studentRoutes = require('./routes/students');
+const aiVerifyRoutes = require('./routes/aiVerify');
 const scholarshipRoutes = require('./routes/scholarships');
 const applicationRoutes = require('./routes/applications');
 const adminRoutes = require('./routes/admin');
@@ -30,6 +31,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/students', studentRoutes);
+app.use('/api/students', aiVerifyRoutes);
 app.use('/api/scholarships', scholarshipRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/admin', adminRoutes);

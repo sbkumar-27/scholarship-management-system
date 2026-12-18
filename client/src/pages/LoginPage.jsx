@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
-import { Card, Input, Button } from '../components';
+import { Card, Input, Button, useToast } from '../components';
 import { login } from '../api/student';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
@@ -36,13 +37,18 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const { user } = await login({ email, password });
-      if (user.onboardingComplete) {
+      showToast('Signed in.', 'success');
+      if (user?.role === 'admin') {
+        navigate('/admin/home');
+      } else if (user?.onboardingComplete) {
         navigate('/home');
       } else {
         navigate('/onboarding');
       }
     } catch (err) {
-      setSubmitError(err.message || 'Unable to sign in. Please try again.');
+      const msg = err.message || 'Unable to sign in. Please try again.';
+      setSubmitError(msg);
+      showToast(msg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -52,7 +58,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-sm">
         <h1 className="text-lg font-semibold text-primary">Patrata</h1>
-        <p className="mt-1 text-sm text-muted">Student Sign In</p>
+        <p className="mt-1 text-sm text-muted">Sign in to your account</p>
 
         {submitError && (
           <div className="mt-4 rounded-[6px] border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
@@ -97,8 +103,8 @@ export default function LoginPage() {
           <Link to="/register" className="text-primary hover:underline">
             Create account
           </Link>
-          <Link to="/admin/login" className="hover:underline">
-            Admin sign in
+          <Link to="/admin/register" className="hover:underline">
+            Register as admin
           </Link>
         </div>
       </Card>

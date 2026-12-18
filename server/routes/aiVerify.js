@@ -1,5 +1,5 @@
 const express = require('express');
-const auth = require('../middleware/auth');
+const { auth, studentOnly } = require('../middleware/auth');
 const User = require('../models/User');
 const Notification = require('../models/Notification');
 const { verifyStudentDocuments } = require('../utils/aiVerify');
@@ -7,7 +7,7 @@ const { verifyStudentDocuments } = require('../utils/aiVerify');
 const router = express.Router();
 
 // POST /api/students/me/ai-verify
-router.post('/me/ai-verify', auth, async (req, res) => {
+router.post('/me/ai-verify', auth, studentOnly, async (req, res) => {
   try {
     const userId = req.user?._id || req.user?.id;
     const user = await User.findById(userId);
@@ -46,12 +46,8 @@ router.post('/me/ai-verify', auth, async (req, res) => {
     try {
       await Notification.create({
         user: user._id,
-        title:
-          result.status === 'ai_verified'
-            ? 'Documents Verified'
-            : 'Verification Flagged',
         message: notifMessage,
-        type: result.status === 'ai_verified' ? 'success' : 'warning',
+        link: '/profile',
       });
     } catch (notifError) {
       console.error('Failed to create verification notification:', notifError.message);

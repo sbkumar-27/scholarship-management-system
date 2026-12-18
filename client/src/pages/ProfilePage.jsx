@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Award, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  Award,
+  ExternalLink,
+  FileText,
+  Loader2,
+  Pencil,
+  Plus,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import {
   Badge,
   Button,
@@ -10,6 +19,7 @@ import {
   PageHeader,
   Select,
   StudentLayout,
+  useToast,
 } from '../components';
 import {
   addExternalScholarship,
@@ -18,13 +28,16 @@ import {
   subscribeStudentState,
   updateAccount,
   updateProfile,
+  uploadDocument,
 } from '../api/student';
+import { getFileUrl } from '../api/client';
 import {
   CATEGORIES,
+  DOC_REQUIREMENTS,
   GENDERS,
   INDIAN_STATES,
   STUDY_YEARS,
-} from '../data/mockStudent';
+} from '../utils/constants';
 import {
   formatDate,
   formatINR,
@@ -61,8 +74,10 @@ export default function ProfilePage() {
   const [extForm, setExtForm] = useState({ name: '', provider: '', amount: '' });
   const [extErrors, setExtErrors] = useState({});
 
+  const { showToast } = useToast();
   const [saving, setSaving] = useState(false);
   const [removingId, setRemovingId] = useState(null);
+  const [uploadingDocType, setUploadingDocType] = useState(null);
 
   const loadProfile = useCallback(async () => {
     try {
@@ -114,6 +129,8 @@ export default function ProfilePage() {
     const current = user?.profile?.[section] || {};
     setSectionForm({
       ...current,
+      dob: current.dob ? String(current.dob).split('T')[0] : '',
+      year: current.year != null ? String(current.year) : '',
       cgpa: current.cgpa ?? '',
       class12Percent: current.class12Percent ?? '',
       annualIncome: current.annualIncome ?? '',
@@ -167,6 +184,7 @@ export default function ProfilePage() {
       if (editSection === 'education') {
         payload = {
           ...sectionForm,
+          year: Number(sectionForm.year),
           cgpa: Number(sectionForm.cgpa),
           class12Percent: Number(sectionForm.class12Percent),
         };
@@ -180,8 +198,36 @@ export default function ProfilePage() {
       setUser(updated);
       setConfirmReverifyOpen(false);
       setEditSection(null);
+      showToast('Profile updated.', 'success');
+    } catch (err) {
+      showToast(err.message || 'Failed to update profile.', 'error');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDocumentUpload = async (docType, file) => {
+    if (!file) return;
+    const validType =
+      ['application/pdf', 'image/jpeg', 'image/png'].includes(file.type) ||
+      /\.(pdf|jpe?g|png)$/i.test(file.name);
+    if (!validType) {
+      showToast('Only PDF, JPG, and PNG files are allowed.', 'error');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('File size must not exceed 5 MB.', 'error');
+      return;
+    }
+    setUploadingDocType(docType);
+    try {
+      const updated = await uploadDocument({ docType, file });
+      setUser(updated);
+      showToast('Document uploaded.', 'success');
+    } catch (err) {
+      showToast(err.message || 'Failed to upload document.', 'error');
+    } finally {
+      setUploadingDocType(null);
     }
   };
 
@@ -441,6 +487,75 @@ export default function ProfilePage() {
             </ul>
           )}
         </Card>
+
+        {/* Documents Card */}
+        <Card>
+          <div className="mb-4 border-b border-border pb-3">
+            <h3 className="text-sm font-semibold text-text">Documents</h3>
+            <p className="text-xs text-muted">
+              PDF, JPG, or PNG files up to 5 MB. Uploading a new file replaces the existing one.
+            </p>
+          </div>
+          <ul className="divide-y divide-border">
+            {DOC_REQUIREMENTS.map((req) => {
+              const doc = (user?.documents || []).find((d) => d.docType === req.docType);
+              const isUploading = uploadingDocType === req.docType;
+              const fileName = doc?.filePath ? doc.filePath.split('/').pop() : '';
+
+              return (
+                <li
+                  key={req.docType}
+                  className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <FileText className="h-4 w-4 text-primary" />
+                      <p className="text-sm font-medium text-text">{req.label}</p>
+                      <Badge variant={doc ? 'success' : 'neutral'}>
+                        {doc ? 'Uploaded' : 'Not uploaded'}
+                      </Badge>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-muted">
+                      {doc ? fileName : req.description}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {doc && (
+                      <a
+                        href={getFileUrl(doc.filePath)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-white px-2.5 py-1.5 text-xs font-medium text-text hover:bg-primary-tint hover:text-primary"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span>View</span>
+                      </a>
+                    )}
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] border border-border bg-white px-2.5 py-1.5 text-xs font-medium text-text hover:bg-primary-tint hover:text-primary">
+                      {isUploading ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="h-3.5 w-3.5" />
+                      )}
+                      <span>{isUploading ? 'Uploading...' : doc ? 'Replace' : 'Upload'}</span>
+                      <input
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        disabled={isUploading}
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleDocumentUpload(req.docType, file);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
       </div>
 
       {/* Edit Account Modal */}
@@ -603,7 +718,7 @@ export default function ProfilePage() {
                 id="edit-year"
                 label="Year"
                 value={sectionForm.year || ''}
-                options={STUDY_YEARS.map((y) => ({ value: y, label: y }))}
+                options={STUDY_YEARS}
                 onChange={(e) =>
                   setSectionForm((f) => ({ ...f, year: e.target.value }))
                 }

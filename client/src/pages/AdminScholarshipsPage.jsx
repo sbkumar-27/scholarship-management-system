@@ -27,7 +27,7 @@ import {
   getScholarships,
   updateScholarship,
 } from '../api/admin';
-import { CRITERIA_OPTIONS } from '../data/mockAdmin';
+import { CRITERIA_OPTIONS } from '../utils/constants';
 import { formatDate, formatINR, getDaysLeft } from '../utils/format';
 
 const EMPTY_FORM = {
