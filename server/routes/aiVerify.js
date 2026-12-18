@@ -28,7 +28,7 @@ router.post('/me/ai-verify', auth, studentOnly, async (req, res) => {
 
       return res.status(200).json({
         status: 'pending',
-        message: `Sent for manual verification: ${result.reason || 'AI verification unavailable'}`,
+        message: 'Sent for manual verification. An admin will review your documents shortly.',
       });
     }
 
@@ -63,7 +63,7 @@ router.post('/me/ai-verify', auth, studentOnly, async (req, res) => {
     console.error('AI verification route error:', error);
     return res.status(200).json({
       status: 'pending',
-      message: `Sent for manual verification: ${error.message || 'Unexpected error'}`,
+      message: 'Sent for manual verification. An admin will review your documents shortly.',
     });
   }
 });
