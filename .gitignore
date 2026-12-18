@@ -1,0 +1,9 @@
+node_modules/
+.env
+dist/
+server/uploads/*
+!server/uploads/.gitkeep
+.claude/
+CLAUDE.md
+Claude.md
+AI_RULES.md
